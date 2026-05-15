@@ -4,7 +4,6 @@ import { nextTick } from 'vue'
 import { useTokenStore } from '@/store/token'
 import { isDoubleTokenMode } from '@/utils'
 import { toLoginPage } from '@/utils/toLoginPage'
-import { ResultEnum } from './tools/enum'
 
 // 刷新 token 状态管理
 let refreshing = false // 防止重复刷新 token 标识
@@ -22,10 +21,16 @@ export function http<T>(options: CustomRequestOptions) {
       // 响应成功
       success: async (res) => {
         const responseData = res.data as IResponse<T>
-        const { code } = responseData
+        const statusCode = responseData.StatusCode
+        console.log('登录响应', responseData, statusCode)
+
+        if (statusCode === 200) {
+          resolve(res.data as T)
+          return
+        }
 
         // 检查是否是401错误（包括HTTP状态码401或业务码401）
-        const isTokenExpired = res.statusCode === 401 || code === 401
+        const isTokenExpired = [403, 401, 412].includes(statusCode)
 
         if (isTokenExpired) {
           const tokenStore = useTokenStore()
@@ -92,22 +97,35 @@ export function http<T>(options: CustomRequestOptions) {
           return reject(res)
         }
 
-        // 处理其他成功状态（HTTP状态码200-299）
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          // 处理业务逻辑错误
-          if (code !== ResultEnum.Success0 && code !== ResultEnum.Success200) {
-            uni.showToast({
-              icon: 'none',
-              title: responseData.msg || responseData.message || '请求错误',
-            })
-            return reject(responseData.data)
+        if (!options.hideErrorToast) {
+          let errorMessage = ''
+          if (typeof responseData.Errors === 'string') {
+            errorMessage = responseData.Errors
           }
-          return resolve(responseData.data)
+          else {
+          // 获取Errors对象的所有键
+            const errorKeys = Object.keys(responseData.Errors)
+            if (errorKeys.length > 0) {
+            // 取第一个键
+              const firstKey = errorKeys[0]
+              // 获取该键对应的第一条错误消息
+              errorMessage = responseData.Errors[firstKey][0]
+            }
+            else {
+              errorMessage = '请检查客户端配置'
+            }
+          }
+
+          uni.showToast({
+            icon: 'none',
+            title: errorMessage,
+          })
+          // reject(res)
+          return
         }
 
         // 处理其他错误
-        !options.hideErrorToast
-        && uni.showToast({
+        !options.hideErrorToast && uni.showToast({
           icon: 'none',
           title: (res.data as any).msg || '请求错误',
         })

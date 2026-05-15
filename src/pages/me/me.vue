@@ -57,9 +57,45 @@ function handleLogout() {
 </script>
 
 <template>
-  <view class="profile-container">
+  <view class="h-page">
+    <view class="user">
+      <view><wd-img :width="100" :height="100" round :src="userInfo.Avatar" /></view>
+      <view>
+        <view>{{ userInfo.CellPhone }}</view>
+        <view style="font-size: 15px;margin-top: 10rpx;">
+          {{ userInfo.TenantName }}
+        </view>
+      </view>
+    </view>
+    <view class="func">
+      <wd-cell-group>
+        <wd-cell title="预约记录" size="large" is-link to="/pages/order/index">
+          <template #icon>
+            <wd-icon name="list" size="16px" style="margin-right: 10rpx;" />
+          </template>
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+    <view class="btn">
+      <view class="mt-[40vh] px-3">
+        <view class="m-auto w-160px text-center">
+          <button v-if="tokenStore.hasLogin" type="default" class="w-full" @click="handleLogout">
+            退出登录
+          </button>
+          <button v-else type="primary" class="w-full" @click="handleLogin">
+            登录
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- <view style="margin-top: 20;">
+    {{ JSON.stringify(userInfo, null, 2) }}
+  </view> -->
+  <!-- <view class="profile-container">
     <view class="mt-3 break-all px-3 text-center text-green-500">
-      {{ userInfo.username ? '已登录' : '未登录' }}
+      {{ tokenStore.hasLogin ? '已登录' : '未登录' }}
     </view>
     <view class="mt-3 break-all px-3">
       {{ JSON.stringify(userInfo, null, 2) }}
@@ -75,5 +111,21 @@ function handleLogout() {
         </button>
       </view>
     </view>
-  </view>
+  </view> -->
 </template>
+
+<style lang="scss" scoped>
+.user {
+  background-color: #fff;
+  margin: 20rpx;
+  padding: 20rpx;
+  display: flex;
+  gap: 20px;
+  font-size: 20px;
+  align-items: center;
+}
+
+.func {
+  margin: 20rpx;
+}
+</style>

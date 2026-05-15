@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import { isMp } from '@uni-helper/uni-env'
+import mainPage from './components/index.vue'
+
 defineOptions({
   name: 'Home',
 })
@@ -7,47 +10,78 @@ definePage({
   type: 'home',
   style: {
     // 'custom' 表示开启自定义导航栏，默认 'default'
-    navigationStyle: 'custom',
-    navigationBarTitleText: '首页',
+    // navigationStyle: 'custom',
+    navigationBarTitleText: '预约过磅',
   },
 })
+// 测试地磅 5
+// http://192.168.2.6:9000/#/pages/scan/index?scene=2@00000000$757755725566021
+// 2号磅 6
+// http://192.168.2.6:9000/#/pages/scan/index?scene=2@00000000$757760032297029
+// 企业名称:三硕，租户Id：1，
+// http://192.168.2.6:9000/#/pages/scan/index?scene=1@00000000
 
-const description = ref(
-  'unibest 是一个集成了多种工具和技术的 uniapp 开发模板，由 uniapp + Vue3 + Ts + Vite5 + UnoCss + VSCode 构建，模板具有代码提示、自动格式化、统一配置、代码片段等功能，并内置了许多常用的基本组件和基本功能，让你编写 uniapp 拥有 best 体验。',
-)
-console.log('index/index 首页打印了')
+function openScan() {
+  uni.scanCode({
+    success(res) {
+      console.log('扫码结果', res)
+      if (res.path && res.path.includes('/scan')) {
+        let path = decodeURIComponent(res.path) // 解码整个路径
+        if (path.startsWith('page')) {
+          // navigateTo跳转需要以/pages这样开头，不能少了斜杠
+          path = `/${path}`
+        }
+        uni.navigateTo({
+          url: path,
+          success() {
+            console.log('跳转成功')
+          },
+          fail(err) {
+            console.log('跳转失败，', err)
+            uni.showToast({
+              title: '跳转失败',
+              icon: 'error',
+              duration: 3000,
+            })
+          },
+        })
+      }
+      else {
+        uni.showToast({
+          title: '小程序码不正确！',
+          icon: 'error',
+          duration: 3000,
+        })
+      }
+    },
+    fail(error) {
+      console.log('扫码失败', error)
+    },
+  })
+}
 
-onLoad(() => {
-  console.log('测试 uni API 自动引入: onLoad')
+const isLoading = ref(false)
+
+onLoad((options) => {
+  //
 })
 </script>
 
 <template>
-  <view class="bg-white px-4 pt-safe">
-    <view class="mt-10">
-      <image src="/static/logo.svg" alt="" class="mx-auto block h-28 w-28" />
-    </view>
-    <view class="mt-4 text-center text-4xl text-[#d14328]">
-      unibest
-    </view>
-    <view class="mb-8 mt-2 text-center text-2xl">
-      最好用的 uniapp 开发模板
-    </view>
-
-    <view class="m-auto mb-2 max-w-100 text-justify indent text-4">
-      {{ description }}
-    </view>
-    <view class="mt-4 text-center">
-      作者：
-      <text class="text-green-500">
-        菲鸽
-      </text>
-    </view>
-    <view class="mt-4 text-center">
-      官网地址：
-      <text class="text-green-500">
-        https://unibest.tech
-      </text>
-    </view>
+  <view v-if="isLoading" class="h-page">
+    <wd-loading />
   </view>
+  <template v-else>
+    <wd-fab v-if="isMp" :draggable="true" :expandable="false" inactive-icon="scan" :z-index="10000000" :gap="{ top: 16, left: 16, right: 30, bottom: 120 }" @click="openScan" />
+    <mainPage />
+  </template>
 </template>
+
+<style lang="scss" scoped>
+.h-page {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+</style>

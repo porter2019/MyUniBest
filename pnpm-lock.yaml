@@ -72,6 +72,9 @@ importers:
       '@wot-ui/ui':
         specifier: latest
         version: 2.0.5(vue@3.4.21(typescript@5.8.3))
+      '@zxlee/z-tabs':
+        specifier: ^0.3.0
+        version: 0.3.0
       abortcontroller-polyfill:
         specifier: ^1.7.8
         version: 1.7.8
@@ -3591,6 +3594,10 @@ packages:
   '@xmldom/xmldom@0.8.11':
     resolution: {integrity: sha512-cQzWCtO6C8TQiYl1ruKNn2U6Ao4o4WBBcbL61yJl84x+j5sOWWFU9X7DpND8XZG3daDppSsigMdfAIl2upQBRw==}
     engines: {node: '>=10.0.0'}
+
+  '@zxlee/z-tabs@0.3.0':
+    resolution: {integrity: sha512-VDpV9A7/3gQnM8mce7sxz72LZEkEt7Uxk1CnNWB22dHeIh//NXjwdya4Qb5v8gopcTY/NcaSsrQmQgH1n60QOQ==}
+    engines: {HBuilderX: ^3.0.7}
 
   JSONStream@1.3.5:
     resolution: {integrity: sha512-E+iruNOY8VV9s4JEbe1aNEm6MiszPRr/UfcHMz0TQh1BXSxHK+ASV1R6W4HpjBhSeS+54PIsAMCBmwD06LLsqQ==}
@@ -14654,6 +14661,8 @@ snapshots:
       vue: 3.4.21(typescript@5.8.3)
 
   '@xmldom/xmldom@0.8.11': {}
+
+  '@zxlee/z-tabs@0.3.0': {}
 
   JSONStream@1.3.5:
     dependencies:

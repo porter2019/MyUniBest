@@ -7,10 +7,14 @@ import {
 
 // 初始化状态
 const userInfoState: IUserInfoRes = {
-  userId: -1,
-  username: '',
-  nickname: '',
-  avatar: '/static/images/default-avatar.png',
+  UserId: -1,
+  UserName: '',
+  CellPhone: '',
+  IsSuper: false,
+  TenantId: -1,
+  TenantIsSuper: false,
+  TenantName: '',
+  Avatar: '/static/images/default-avatar.png',
 }
 
 export const useUserStore = defineStore(
@@ -22,14 +26,14 @@ export const useUserStore = defineStore(
     const setUserInfo = (val: IUserInfoRes) => {
       console.log('设置用户信息', val)
       // 若头像为空 则使用默认头像
-      if (!val.avatar) {
-        val.avatar = userInfoState.avatar
+      if (!val.Avatar) {
+        val.Avatar = userInfoState.Avatar
       }
       userInfo.value = val
     }
-    const setUserAvatar = (avatar: string) => {
-      userInfo.value.avatar = avatar
-      console.log('设置用户头像', avatar)
+    const setUserAvatar = (Avatar: string) => {
+      userInfo.value.Avatar = Avatar
+      console.log('设置用户头像', Avatar)
       console.log('userInfo', userInfo.value)
     }
     // 删除用户信息
@@ -43,7 +47,7 @@ export const useUserStore = defineStore(
      */
     const fetchUserInfo = async () => {
       const res = await getUserInfo()
-      setUserInfo(res)
+      setUserInfo(res.Data)
       return res
     }
 

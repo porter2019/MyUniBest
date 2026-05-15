@@ -5,8 +5,9 @@ import { http } from '@/http/http'
  * 登录表单
  */
 export interface ILoginForm {
-  username: string
-  password: string
+  TenantShortId: string
+  CellPhone: string
+  Password: string
 }
 
 /**
@@ -22,7 +23,7 @@ export function getCode() {
  * @param loginForm 登录表单
  */
 export function login(loginForm: ILoginForm) {
-  return http.post<IAuthLoginRes>('/auth/login', loginForm)
+  return http.post<any>('/api/Account/MPSimpleLogin', loginForm)
 }
 
 /**
@@ -37,7 +38,15 @@ export function refreshToken(refreshToken: string) {
  * 获取用户信息
  */
 export function getUserInfo() {
-  return http.get<IUserInfoRes>('/user/info')
+  return http.post<IUserInfoRes>('/api/Current/get/user/info')
+}
+
+/**
+ * 获取用户权限
+ * @returns List<string> 权限列表
+ */
+export function getUserPermissions() {
+  return http.get<IResData>('/api/Current/get/permission/list')
 }
 
 /**
@@ -82,4 +91,40 @@ export function getWxCode() {
  */
 export function wxLogin(data: { code: string }) {
   return http.post<IAuthLoginRes>('/auth/wxLogin', data)
+}
+
+/**
+ * 使用微信的code做登录
+ * @param code 微信返回的code
+ * @param tenantShortId 企业短Id
+ * @returns
+ */
+export function wxLoginByCode(code: string, tenantShortId: string) {
+  return http.get<IResData>('/api/Account/wx/applet/login', { code, tenantShortId })
+}
+
+/**
+ * 绑定手机号
+ * @param phoneCode
+ * @returns
+ */
+export function wxBindPhoneNumber(phoneCode: string) {
+  return http.get<IResData>('/api/Account/wx/applet/phone/bind', { phoneCode })
+}
+
+/**
+ * 重新获取token
+ * @returns
+ */
+export function regenerateToken() {
+  return http.get<IResData>('/api/Account/wx/applet/token/reload')
+}
+
+/**
+ * 修改用户名
+ * @param userName
+ * @returns
+ */
+export function updateUserName(userName: string) {
+  return http.get<IResData>('/api/Current/modify/username', { userName })
 }

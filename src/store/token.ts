@@ -6,13 +6,19 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue' // 修复：导入 computed
 import {
   login as _login,
-  logout as _logout,
+  // logout as _logout,
   refreshToken as _refreshToken,
-  wxLogin as _wxLogin,
+  updateUserName as _updateUserName,
+  // wxLogin as _wxLogin,
   getWxCode,
+  regenerateToken,
+  wxBindPhoneNumber,
+  wxLoginByCode,
 } from '@/api/login'
 import { isDoubleTokenRes, isSingleTokenRes } from '@/api/types/login'
 import { isDoubleTokenMode } from '@/utils'
+import { useUserPermission } from './permission'
+import { useTenantStore } from './tenant'
 import { useUserStore } from './user'
 
 // 初始化状态
@@ -107,6 +113,9 @@ export const useTokenStore = defineStore(
       setTokenInfo(tokenInfo)
       const userStore = useUserStore()
       await userStore.fetchUserInfo()
+
+      const permissionStore = useUserPermission()
+      await permissionStore.fetchUserPermission()
     }
 
     /**
@@ -120,7 +129,10 @@ export const useTokenStore = defineStore(
       try {
         const res = await _login(loginForm)
         console.log('普通登录-res: ', res)
-        await _postLogin(res)
+        await _postLogin({
+          token: res.Data,
+          expiresIn: 129600, // 与后台保持一致，3个月
+        })
         uni.showToast({
           title: '登录成功',
           icon: 'success',
@@ -151,9 +163,10 @@ export const useTokenStore = defineStore(
         // 获取微信小程序登录的code
         const code = await getWxCode()
         console.log('微信登录-code: ', code)
-        const res = await _wxLogin(code)
+        const tenantStore = useTenantStore()
+        const res = await wxLoginByCode(code.code, tenantStore.tenantShortId)
         console.log('微信登录-res: ', res)
-        await _postLogin(res)
+        await _postLogin(res.Data)
         uni.showToast({
           title: '登录成功',
           icon: 'success',
@@ -179,7 +192,7 @@ export const useTokenStore = defineStore(
     const logout = async () => {
       try {
         // TODO 实现自己的退出登录逻辑
-        await _logout()
+        // await _logout()
       }
       catch (error) {
         console.error('退出登录失败:', error)

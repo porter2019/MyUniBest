@@ -1,11 +1,19 @@
 // 全局要用的类型放到这里
 
 declare global {
-  interface IResData<T> {
-    code: number
-    msg: string
-    data: T
+  interface IResData {
+    Data: any
+    Errors: any
+    Extras: any
+    StatusCode: number
+    Succeeded: boolean
+    Timestamp: number
   }
+  // interface IResData<T> {
+  //   code: number
+  //   msg: string
+  //   data: T
+  // }
 
   // uni.uploadFile文件上传参数
   interface IUniUploadFileOptions {

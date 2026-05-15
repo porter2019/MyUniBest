@@ -4,15 +4,15 @@ export type AuthMode = 'single' | 'double'
 // 单Token响应类型
 export interface ISingleTokenRes {
   token: string
-  expiresIn: number // 有效期(秒)
+  expiresIn: number // 有效期(分钟)
 }
 
 // 双Token响应类型
 export interface IDoubleTokenRes {
   accessToken: string
   refreshToken: string
-  accessExpiresIn: number // 访问令牌有效期(秒)
-  refreshExpiresIn: number // 刷新令牌有效期(秒)
+  accessExpiresIn: number // 访问令牌有效期(分钟)
+  refreshExpiresIn: number // 刷新令牌有效期(分钟)
 }
 
 /**
@@ -26,10 +26,15 @@ export type IAuthLoginRes = ISingleTokenRes | IDoubleTokenRes
 export type UserRole = string
 
 export interface IUserInfoRes {
-  userId: number
-  username: string
-  nickname: string
-  avatar?: string
+  UserId: number
+  UserName: string
+  CellPhone: string
+  IsSuper: boolean
+  LastLoginTime?: string
+  TenantId: number
+  TenantName: string
+  TenantIsSuper: false
+  Avatar?: string
   /** 同时支持单角色和多角色，你自行选择一种就行 */
   role?: UserRole
   roles?: UserRole[]
