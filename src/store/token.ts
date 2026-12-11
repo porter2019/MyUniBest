@@ -166,7 +166,10 @@ export const useTokenStore = defineStore(
         const tenantStore = useTenantStore()
         const res = await wxLoginByCode(code.code, tenantStore.tenantShortId)
         console.log('微信登录-res: ', res)
-        await _postLogin(res.Data)
+        await _postLogin({
+          token: res.Data,
+          expiresIn: 129600, // 与后台保持一致，3个月
+        })
         uni.showToast({
           title: '登录成功',
           icon: 'success',
